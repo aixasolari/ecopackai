@@ -2,7 +2,7 @@
 Sistema inteligente de registro y cuantificación de residuos en el sector de empaquetado
 ## Descripción del proyecto
 
-**EcoPack AI** es un proyecto de automatización desarrollado en **n8n** que propone mejorar la gestión y el seguimiento de los residuos generados en un sector de empaquetado industrial, mediante inteligencia artificial y procesamiento automatizado de datos.
+**EcoPack AI** es un proyecto de automatización desarrollado en **n8n** que propone mejorar la gestión y el seguimiento de los residuos generados en un sector de empaquetado industrial, mediante AI y procesamiento automatizado de datos.
 
 La propuesta surge de identificar una oportunidad de mejora en el registro de residuos: aunque los materiales descartados se separan según su tipo, no todos se pesan ni se cuantifican. Actualmente, el producto orgánico cuenta con un registro de peso, mientras que otros materiales, como los paquetes descartados, el film plástico, las cintas plásticas, los sobrantes de etiquetas y la basura general, no disponen de una medición sistemática.
 
