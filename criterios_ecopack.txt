@@ -1,0 +1,40 @@
+ECOPACK AI - DOCUMENTO DE REFERENCIA
+
+OBJETIVO
+EcoPack AI permite registrar y organizar los residuos generados
+durante los turnos de trabajo. Los pesos son ingresados manualmente
+por el responsable del registro. El sistema no realiza pesajes físicos.
+
+UNIDAD DE MEDIDA
+Todos los residuos deben registrarse en kilogramos (kg).
+
+CATEGORÍAS DE RESIDUOS
+1. Paquetes descartados.
+2. Film plástico.
+3. Cintas plásticas.
+4. Sobrantes de etiquetas.
+5. Producto orgánico.
+6. Basura general.
+7. Cajas de cartón.
+
+CRITERIOS DE REGISTRO
+- Cada registro corresponde a una categoría de residuo por turno.
+- El peso debe ser numérico y mayor o igual a cero.
+- Un peso de 0 kg significa que se comprobó que no hubo residuo.
+- Un campo vacío significa que el peso no fue informado.
+- No se deben inventar ni completar pesos faltantes.
+- Los turnos permitidos son T1 y T2.
+- T1 comprende de 06:00 a 18:00.
+- T2 comprende de 18:00 a 06:00.
+- La fecha del turno T2 corresponde al día en que comenzó el turno.
+
+CRITERIOS DE REVISIÓN
+- Si falta un dato obligatorio, solicitar revisión.
+- Si la categoría no coincide con las categorías admitidas, solicitar revisión.
+- Si existe una inconsistencia, no modificar el dato por cuenta propia.
+- No estimar pesos ni calcular cantidades que no hayan sido ingresadas.
+- Los registros dudosos deben quedar pendientes de revisión humana.
+
+ALCANCE
+El sistema registra y organiza información. No determina el destino
+final de los residuos ni presupone que sean reciclados o reutilizados.
