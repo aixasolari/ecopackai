@@ -1,5 +1,5 @@
 # EcoPack AI
-**Sistema inteligente de registro, validación y cuantificación de residuos en el sector de empaquetado.**
+**Sistema inteligente de registro y cuantificación de residuos en el sector de empaquetado.**
 
 ## Descripción del proyecto
 
