@@ -1,23 +1,27 @@
-# ecopackai
-Sistema inteligente de registro y cuantificación de residuos en el sector de empaquetado
+# EcoPack AI
+**Sistema inteligente de registro, validación y cuantificación de residuos en el sector de empaquetado.**
+
 ## Descripción del proyecto
 
-**EcoPack AI** es un proyecto de automatización desarrollado en **n8n** que propone mejorar la gestión y el seguimiento de los residuos generados en un sector de empaquetado industrial, mediante AI y procesamiento automatizado de datos.
+**EcoPack AI** es un prototipo de automatización desarrollado en **n8n** que propone mejorar el registro y seguimiento de los residuos generados en un sector de empaquetado industrial, mediante inteligencia artificial y procesamiento automatizado de datos.
 
-La propuesta surge de identificar una oportunidad de mejora en el registro de residuos: aunque los materiales descartados se separan según su tipo, no todos se pesan ni se cuantifican. Actualmente, el producto orgánico cuenta con un registro de peso, mientras que otros materiales, como los paquetes descartados, el film plástico, las cintas plásticas, los sobrantes de etiquetas y la basura general, no disponen de una medición sistemática.
+La propuesta surge de identificar una oportunidad de mejora en el registro de residuos: la falta de una cuantificación sistemática y centralizada de los diferentes materiales descartados durante los turnos de trabajo.
 
-EcoPack AI propone incorporar una instancia de pesaje al finalizar cada turno de trabajo. Los valores obtenidos se ingresan digitalmente, se validan y se almacenan en una base de datos centralizada para facilitar su seguimiento y análisis.
+EcoPack AI propone incorporar una instancia de pesaje por categoría al finalizar cada turno. Los valores se ingresan digitalmente, se someten a validaciones automáticas y se almacenan en Google Sheets para facilitar su consulta y seguimiento.
 
-El objetivo es transformar los residuos generados en información cuantificable que permita identificar patrones, comparar resultados entre turnos y detectar oportunidades de mejora ambiental.
+El objetivo es transformar los residuos generados en información cuantificable que permita, en futuras etapas, analizar patrones y detectar oportunidades de mejora ambiental.
+
+Los datos utilizados para el desarrollo y las pruebas son simulados. El proyecto no utiliza información interna ni confidencial de empresas reales.
 
 ## Objetivos
 
-- Digitalizar el registro de los residuos generados en el sector de empaquetado.
-- Incorporar el pesaje de los diferentes materiales descartados.
+- Digitalizar el registro de residuos generados en el sector de empaquetado.
 - Organizar los registros por fecha, turno y categoría.
-- Automatizar la validación y clasificación de los datos.
+- Automatizar la validación de los datos ingresados.
+- Incorporar un agente de IA que consulte criterios documentados mediante RAG.
+- Diferenciar registros válidos, pendientes de revisión y rechazados.
 - Centralizar la información en Google Sheets.
-- Facilitar el análisis de la generación de residuos y la identificación de oportunidades de reducción.
+- Generar una base organizada que permita realizar análisis posteriores.
 
 ## Contexto y problema de negocio
 
@@ -33,118 +37,138 @@ Para este proyecto se contemplan las siguientes categorías:
 | Sobrantes de etiquetas | kg |
 | Producto orgánico | kg |
 | Basura general | kg |
+| Cajas de cartón | kg |
 
-La separación de estos materiales permite distinguir sus diferentes características, pero la falta de cuantificación de algunas categorías dificulta conocer cuánto residuo se genera y cómo varía su producción a lo largo del tiempo.
+La falta de cuantificación sistemática de todas las categorías dificulta conocer cuánto residuo se genera y cómo varía su generación a lo largo del tiempo.
 
-**Problema identificado:** falta de un registro cuantitativo centralizado y sistemático para todas las categorías de residuos.
+**Problema identificado:** falta de un registro cuantitativo centralizado y sistemático para las diferentes categorías de residuos.
 
-**Oportunidad de mejora:** implementar un sistema digital que permita registrar y analizar los kilogramos de residuos generados al finalizar cada turno.
+**Oportunidad de mejora:** implementar un sistema digital que permita registrar, validar y organizar los kilogramos de residuos generados por turno.
 
 ## Funcionamiento del sistema
 
-EcoPack AI contempla dos fuentes de entrada:
+El workflow principal recibe registros de pesaje mediante Google Sheets Trigger, que detecta la incorporación de nuevas filas en la planilla de entrada.
 
-**1. Chat Trigger**
+Los datos atraviesan las siguientes etapas:
 
-Permite que el operario u operador ingrese los datos del pesaje al finalizar el turno mediante una interacción conversacional.
+1. **Recepción:** ingreso de los datos del registro.
+2. **Normalización:** transformación de campos y preparación de la información.
+3. **Validación determinística:** comprobación de fecha, turno, categoría y peso mediante condiciones definidas en n8n.
+4. **Procesamiento mediante IA:** el AI Agent analiza el registro y consulta la documentación de referencia.
+5. **Consulta documental:** recuperación de criterios mediante una base vectorial (RAG).
+6. **Clasificación:** determinación de la decisión correspondiente.
+7. **Almacenamiento:** distribución de los registros según su resultado.
 
-**2. Google Sheets**
+El sistema contempla tres destinos:
 
-Permite incorporar registros de pesaje previamente cargados en una planilla, funcionando como una segunda fuente de información.
-
-Los datos ingresan al workflow y atraviesan las siguientes etapas:
-
-1. Recepción de los registros.
-2. Normalización de los campos.
-3. Validación de fecha, turno, categoría y peso.
-4. Procesamiento mediante un AI Agent.
-5. Consulta de documentación de referencia mediante RAG.
-6. Clasificación y decisión sobre el tratamiento del registro.
-7. Almacenamiento de los datos validados en Google Sheets.
-8. Confirmación del registro o derivación para revisión.
+- **Registros validados:** datos que cumplen los criterios establecidos.
+- **Registros pendientes:** datos que requieren revisión humana o presentan alguna inconsistencia detectada durante el análisis.
+- **Registros rechazados:** datos que no superan las validaciones determinísticas iniciales.
 
 ## Arquitectura tecnológica
 
-El proyecto integra las siguientes herramientas y componentes:
-
 | Herramienta | Función |
 |---|---|
-| n8n | Plataforma de automatización del workflow |
-| Chat Trigger | Primera fuente de entrada |
-| Google Sheets | Segunda fuente de entrada y almacenamiento |
-| Edit Fields | Normalización y transformación de datos |
-| IF / Switch | Validación y control de condiciones |
-| AI Agent | Interpretación y toma de decisiones |
+| n8n | Plataforma de automatización de workflows |
+| Google Sheets Trigger | Detección de nuevos registros |
+| Google Sheets | Entrada y almacenamiento de datos |
+| Edit Fields | Normalización y transformación de campos |
+| IF | Validaciones determinísticas y bifurcación del flujo |
+| AI Agent | Análisis y clasificación de registros |
 | Ollama | Ejecución local del modelo de lenguaje |
-| Qwen 2.5:1.5b | Modelo de lenguaje propuesto |
-| nomic-embed-text | Modelo de embeddings |
-| Vector Store | Almacenamiento y recuperación documental |
-| RAG | Consulta de información contextual |
-| Error Trigger | Gestión de errores de ejecución |
+| Qwen 2.5:3b | Modelo de lenguaje utilizado por el agente |
+| nomic-embed-text | Generación de embeddings |
+| Simple Vector Store | Almacenamiento y recuperación de información documental |
+| RAG | Recuperación de información contextual |
+| Error Trigger | Componente de gestión de errores |
 
 ## AI Agent + RAG
 
-El agente de inteligencia artificial cumple la función de asistente para el registro y clasificación de residuos.
+El agente de inteligencia artificial cumple la función de asistente para el análisis y clasificación de los registros de residuos.
 
 Sus responsabilidades son:
 
-- Interpretar los datos ingresados por los operarios.
-- Reconocer las categorías de residuos contempladas.
-- Consultar documentación de referencia mediante RAG.
-- Detectar información ambigua o incompleta.
-- Determinar si un registro puede procesarse o requiere revisión humana.
-- Proporcionar confirmaciones y respuestas contextualizadas.
+- Analizar los datos recibidos.
+- Consultar obligatoriamente la base de conocimiento mediante la herramienta `consultar_base_ecopack`.
+- Recuperar los criterios documentados.
+- Determinar si el registro cumple las condiciones establecidas o requiere revisión.
+- Devolver una respuesta estructurada en formato JSON.
+- Evitar completar, modificar o inventar información faltante.
 
 ### Documentación utilizada en RAG
 
-El sistema utiliza una base documental de referencia creada para el prototipo, que contiene:
+La base de conocimiento contiene un documento de referencia creado para el prototipo, que incluye:
 
-- Clasificación de residuos.
-- Descripción de las categorías.
+- Categorías de residuos admitidas.
+- Unidad de medida.
 - Criterios de registro y pesaje.
-- Instrucciones para la validación de datos.
+- Definición de los turnos.
+- Criterios de revisión y tratamiento de inconsistencias.
+- Alcances y limitaciones del sistema.
 
 ### ¿Por qué utilizar un AI Agent con RAG?
 
-Un modelo de lenguaje simple puede interpretar un mensaje, pero un AI Agent permite incorporar herramientas y tomar decisiones dentro de un flujo automatizado.
+Un modelo de lenguaje puede interpretar información, pero un AI Agent permite incorporar herramientas y participar en un flujo automatizado de decisiones.
 
-La integración de RAG permite que el agente consulte información específica del proyecto antes de responder o clasificar un registro, reduciendo la dependencia de conocimientos generales del modelo.
+La integración de RAG permite que el agente recupere información específica del proyecto antes de analizar cada registro. De esta manera, sus decisiones se apoyan en criterios documentados y no exclusivamente en conocimientos generales del modelo.
 
 ## Modelo local: Ollama + Qwen
 
-Se propone utilizar **Qwen 2.5:1.5b** mediante Ollama como modelo principal del agente.
+Para el desarrollo se utiliza **Qwen 2.5:3b** mediante Ollama como modelo de lenguaje del agente.
 
 La elección de un modelo local responde a los siguientes criterios:
 
 - Reducir los costos asociados al consumo de APIs externas.
 - Permitir la ejecución local durante el desarrollo y las pruebas.
 - Disminuir la dependencia de proveedores externos.
-- Mantener los datos de prueba dentro del entorno local.
+- Mantener los datos simulados dentro del entorno local.
 
-La capacidad del modelo para utilizar herramientas y seguir instrucciones estructuradas se valida durante la implementación.
+Para la recuperación documental se utiliza **nomic-embed-text**, encargado de generar los embeddings que permiten realizar búsquedas semánticas en la base vectorial.
 
-Para la recuperación documental se utiliza **nomic-embed-text** como modelo de embeddings.
+## Manejo de errores y excepciones
+
+El workflow contempla diferentes escenarios para evitar el almacenamiento de registros que no cumplen los criterios establecidos.
+
+**Caso 1: Peso inválido**
+
+Si el peso no es numérico o es menor que cero, el registro se deriva a `Registros_Rechazados`, indicando la etapa de validación y el motivo del rechazo.
+
+**Caso 2: Categoría no admitida**
+
+Si la categoría ingresada no coincide con las categorías definidas, el registro se deriva a la ruta de rechazo para su identificación y tratamiento.
+
+**Caso 3: Turno o fecha inválidos**
+
+Si el turno no corresponde a T1 o T2, o la fecha no tiene un formato válido, el registro se deriva a la salida de rechazados.
+
+**Caso 4: Registro que requiere revisión humana**
+
+Si el agente detecta una inconsistencia o no puede determinar que el registro cumple los criterios, lo clasifica como `REQUIERE_REVISION` y se almacena en `Registros_Pendientes`.
+
+**Caso 5: Error en la consulta documental**
+
+Si no es posible recuperar información de la base de conocimiento, el agente debe devolver una respuesta de revisión en lugar de validar el registro sin consultar los criterios.
 
 ## Caso de negocio y ROI estimado
 
 La automatización busca reducir el tiempo administrativo destinado a organizar, validar y consolidar los registros de residuos.
 
-Para estimar el beneficio se plantea un escenario hipotético:
+Para estimar un posible beneficio se plantea un escenario hipotético:
 
 **Supuestos:**
 - Dos turnos diarios.
 - Veintidós días operativos por mes.
-- Diez minutos por turno para organizar y consolidar manualmente los registros.
+- Diez minutos por turno destinados a organizar y consolidar manualmente los registros.
 - Cuatro minutos por turno para completar y validar los datos mediante el sistema automatizado.
 
 | Concepto | Tiempo |
 |---|---:|
 | Registro manual diario | 20 minutos |
 | Registro automatizado diario | 8 minutos |
-| Ahorro diario | 12 minutos |
-| Ahorro mensual | 4,4 horas |
+| Ahorro diario estimado | 12 minutos |
+| Ahorro mensual estimado | 4,4 horas |
 
-Se estima una implementación inicial de 12 horas de trabajo para diseñar, configurar, probar y documentar el sistema.
+Se considera una implementación inicial de 12 horas de trabajo para diseñar, configurar, probar y documentar el sistema.
 
 Tomando como referencia el mismo costo por hora de trabajo (C):
 
@@ -152,60 +176,45 @@ Tomando como referencia el mismo costo por hora de trabajo (C):
 - Ahorro mensual equivalente: 4,4 × C.
 - Recuperación estimada: aproximadamente 2,7 meses.
 
-Estos valores son supuestos y deberán validarse mediante mediciones reales. No representan datos ni ahorros comprobados de ninguna empresa.
-
-La automatización resulta especialmente conveniente cuando existe una frecuencia elevada de registros, varias categorías de residuos y necesidad de consolidar información periódicamente.
-
-## Manejo de errores y excepciones
-
-El workflow contempla diferentes escenarios para evitar que se almacenen datos incorrectos.
-
-**Caso 1: Registro incompleto**
-
-Si el usuario no proporciona la fecha, el turno, la categoría o el peso, el sistema solicita completar la información antes de registrar los datos.
-
-**Caso 2: Categoría desconocida o ambigua**
-
-Si se ingresa un residuo que no pertenece a las categorías establecidas, el agente lo deriva a revisión humana en lugar de asignarle una clasificación arbitraria.
-
-**Caso 3: Error en la consulta documental o respuesta vacía**
-
-Si el Vector Store no responde o el agente no devuelve una respuesta válida, el sistema contempla una ruta de error para evitar el almacenamiento de información sin verificar.
+Estos valores son supuestos de simulación y deberán validarse mediante mediciones reales. No representan ahorros comprobados de ninguna empresa.
 
 ## Alcance y limitaciones
 
-Esta primera versión se enfoca exclusivamente en el registro y cuantificación de residuos por turno.
+Esta primera versión se enfoca en el registro, validación y organización de residuos por turno.
 
 No contempla:
 
+- Pesaje físico automático.
 - Identificación de máquinas de origen.
-- Detección automática de desperdicios mediante sensores.
+- Detección de desperdicios mediante sensores.
 - Conexión con maquinaria industrial.
 - Determinación del destino final de los residuos.
 - Cálculo de tasas de reciclaje o recuperación sin información comprobada.
 
-Los datos utilizados para desarrollar y probar el prototipo son simulados. El proyecto no utiliza información interna, confidencial ni procedimientos operativos de empresas reales.
+Los pesos son ingresados manualmente y el sistema no realiza mediciones físicas ni presupone que los residuos sean reciclados o reutilizados.
 
 ## Posibles mejoras futuras
 
 Como futuras etapas de desarrollo se consideran:
 
-- Incorporación de la identificación de máquinas de origen.
+- Incorporación de nuevas fuentes de entrada.
 - Desarrollo de dashboards con indicadores ambientales.
 - Análisis de tendencias de generación de residuos.
 - Comparación histórica entre turnos.
 - Identificación de oportunidades de reducción, reutilización y reciclaje.
+- Incorporación de la identificación de máquinas de origen.
 - Integración con sistemas de gestión ambiental, previa autorización.
 
 ## Contenido del repositorio
 
-La entrega contempla los siguientes archivos:
+El repositorio incluye los archivos necesarios para documentar y reproducir el prototipo:
 
-- `README.md`: documentación y descripción del proyecto.
-- `EcoPack_AI.json`: workflow exportado desde n8n.
-- `system_prompt.txt`: instrucciones completas del AI Agent.
-- `documentacion_rag/`: documentos de referencia utilizados para la recuperación documental.
-- `capturas/`: imágenes del workflow y de las ejecuciones de prueba.
+- `README.md`: descripción y documentación general.
+- `prompt.md`: instrucciones del AI Agent.
+- `workflows/gestion_residuos.json`: workflow principal.
+- `workflows/base_conocimiento.json`: workflow de carga de la base documental.
+- `knowledge/criterios_ecopack.txt`: documento de referencia utilizado en RAG.
+- `screenshots/`: capturas de la arquitectura y configuración del sistema.
 
 ## Tecnologías utilizadas
 
@@ -215,6 +224,7 @@ La entrega contempla los siguientes archivos:
 - nomic-embed-text
 - Google Sheets
 - AI Agent
+- Simple Vector Store
 - Retrieval-Augmented Generation (RAG)
 
 ---
