@@ -211,7 +211,7 @@ La entrega contempla los siguientes archivos:
 
 - n8n
 - Ollama
-- Qwen 2.5:1.5b
+- Qwen 2.5:3b
 - nomic-embed-text
 - Google Sheets
 - AI Agent
